@@ -1,0 +1,12 @@
+{
+  "profile": "optic-50",
+  "dimensions": [
+    50,
+    35,
+    20
+  ],
+  "quantity": 4,
+  "zone": "north",
+  "esd_required": true,
+  "day": 16
+}

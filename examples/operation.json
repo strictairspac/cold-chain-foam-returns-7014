@@ -1,0 +1,9 @@
+{
+  "command": "quarantine_lot",
+  "expected_generation": 1,
+  "payload": {
+    "id": "FM-31",
+    "revision": 1,
+    "reason": "Torn edge found on return"
+  }
+}
