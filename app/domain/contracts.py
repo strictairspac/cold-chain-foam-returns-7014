@@ -76,5 +76,9 @@ COMMANDS = {'quarantine_lot': '按批次修订号隔离并记录原因。',
  'clear_inspection': '按新检验日期和证明解除隔离。',
  'allocate_foam': '按可领用数量和资格做库存扣减。'}
 
+# 领用员（viewer 身份的扫描枪账号）可以登记领用；隔离与复检仍需发布角色。
+VIEWER_COMMANDS = ('allocate_foam',)
+PUBLISHER_COMMANDS = frozenset({'quarantine_lot', 'clear_inspection'})
+
 
 WALKTHROUGH = {'dirty_status': 400, 'dirty_items': 0, 'expected_top': 'FM-32'}

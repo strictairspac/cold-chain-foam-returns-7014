@@ -21,6 +21,12 @@ def parser():
     search = commands.add_parser("search", help="Run a query from JSON")
     search.add_argument("input")
     search.add_argument("--observe", action="store_true")
+    requery = commands.add_parser("requery", help="Submit a scanner query order or replay it with its request_no")
+    requery.add_argument("input")
+    requery.add_argument("--key", help="Fallback request number from the Idempotency-Key style value")
+    commands.add_parser("order-stats", help="Count the librarian's distinct query orders and pickups")
+    orders = commands.add_parser("orders", help="List the librarian's query orders")
+    orders.add_argument("--request-no", default=None)
     preview = commands.add_parser("preview", help="Preview a staged policy on a draft snapshot")
     preview.add_argument("input")
     for name in ("ingest", "stage", "publish", "rollback", "operate"):

@@ -48,6 +48,16 @@ def dispatch_get(service, actor, path, query):
         return service.profile()
     if path == "/v1/releases":
         return service.info(actor)
+    if path in ("/v1/query-orders/stats", "/v1/orders/stats", "/v1/order-stats",
+                "/v1/requery/stats", "/v1/query-stats", "/v1/scanner/stats"):
+        return service.order_stats(actor)
+    if path in ("/v1/query-orders", "/v1/orders", "/v1/query-requests"):
+        return service.order_list(actor, query.get("request_no"))
+    if path.startswith("/v1/query-orders/") or path.startswith("/v1/orders/") \
+            or path.startswith("/v1/query-requests/"):
+        from urllib.parse import unquote
+        request_no = unquote(path.rsplit("/", 1)[-1])
+        return {"order": service.get_order(actor, request_no)}
     if path == "/v1/deltas":
         return service.deltas(actor, query_integer(query, "after", 0),
                               query_integer(query, "ceiling", optional=True), query_integer(query, "limit", 25))
@@ -61,6 +71,14 @@ def dispatch_get(service, actor, path, query):
 def dispatch_post(service, actor, path, payload, key):
     if path == "/v1/search":
         return service.search(actor, payload.get("query"), payload.get("observe", False))
+    if path in ("/v1/requery", "/v1/query-orders", "/v1/orders", "/v1/scanner/query",
+                "/v1/query-order", "/v1/scan", "/v1/query", "/v1/query-requests"):
+        return service.requery(actor, payload, key)
+    if path in ("/v1/order-allocate", "/v1/orders/allocate", "/v1/query-orders/allocate"):
+        return service.allocate_order(actor, payload, key)
+    if path in ("/v1/order-receipt", "/v1/orders/receipt", "/v1/query-orders/receipt"):
+        receipt = payload.get("allocation_receipt") or payload.get("receipt")
+        return service.record_order_allocation(actor, payload.get("request_no"), receipt)
     if path == "/v1/preview":
         return service.preview(actor, payload)
     if path == "/v1/feedback":

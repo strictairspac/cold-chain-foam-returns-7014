@@ -38,6 +38,12 @@ python3 -m app deltas --limit 4
 - 异常批次隔离后即时阻断推荐。
 - 领用员查重新可用候选。
 
+## 断线补查（查单请求号）
+
+扫描枪给同一库员的每张查单分配一个 `request_no`，断线重发沿用原号。
+`requery`（HTTP `POST /v1/requery` 或 `POST /v1/query-orders`，CLI `python3 -m app --role viewer --actor <库员> requery query.json`）按 `(库员, request_no)` 幂等建单：重发不新增查单，并读回首次生成的 `receipt` 回执编号；批次卡始终按当前发布重新评估，隔离后的 FM-31 不会再以可领状态出现在卡上（本场景补查卡为 FM-32，可领用）。
+`GET /v1/query-orders/stats`（CLI `order-stats`）返回去重后的有货查单、已领用数与完成率，并按最初命中代次分组；领用回执重放走同一套幂等保证。完整场景见 `tests/test_requery_scenario.py`（含 8 枪 × 16 次共 128 次并发与 P95 ≤ 300ms 校验）。
+
 ## HTTP 服务
 
 通过环境变量传入三枚不同、长度至少 24 位的 ASCII 令牌。
@@ -71,6 +77,8 @@ app/                  Python 应用入口、命令和 HTTP 服务
   mutations.py        在同一事务内执行领域操作和重新发布
   feedback.py        曝光与反馈登记
   journal.py         幂等回执和审计事件
+  orders.py          扫描枪查单、断线补查、原回执取回与成效统计
+  requery.py / scanner.py  补查工作流的同义入口
   domain/            本业务查询、写入规则与演示数据
     contracts.py    项目约定、演示数据和可用操作
     engine.py       在线检索、推荐或答案选择

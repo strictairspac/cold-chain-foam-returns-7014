@@ -1,4 +1,4 @@
-VERSION = 1
+VERSION = 2
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS documents (
@@ -76,7 +76,28 @@ CREATE TABLE IF NOT EXISTS responses (
     created TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (impression, item, event)
 );
+CREATE TABLE IF NOT EXISTS query_orders (
+    actor TEXT NOT NULL,
+    request_no TEXT NOT NULL,
+    query TEXT NOT NULL,
+    fingerprint TEXT NOT NULL,
+    receipt TEXT NOT NULL UNIQUE,
+    origin_generation INTEGER NOT NULL,
+    origin_revision INTEGER NOT NULL,
+    first_item TEXT,
+    found INTEGER NOT NULL CHECK(found IN (0,1)),
+    status TEXT NOT NULL DEFAULT 'open' CHECK(status IN ('open','allocated')),
+    allocation_receipt TEXT,
+    allocated_at TEXT,
+    request_count INTEGER NOT NULL DEFAULT 1 CHECK(request_count >= 1),
+    created TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (actor, request_no)
+);
 CREATE INDEX IF NOT EXISTS changes_by_document ON changes(document_id, change_no DESC);
 CREATE INDEX IF NOT EXISTS impression_actor ON impressions(actor, generation);
 CREATE INDEX IF NOT EXISTS journal_generation ON journal(generation, event DESC);
+CREATE INDEX IF NOT EXISTS query_orders_actor_created ON query_orders(actor, created);
+CREATE INDEX IF NOT EXISTS query_orders_origin_generation ON query_orders(origin_generation);
+CREATE INDEX IF NOT EXISTS query_orders_receipt ON query_orders(receipt);
 """

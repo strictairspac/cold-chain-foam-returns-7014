@@ -46,6 +46,10 @@ def command_handler(args, service, actor):
         return getattr(service, command)()
     if command == "releases":
         return service.info(actor)
+    if command == "order-stats":
+        return service.order_stats(actor)
+    if command == "orders":
+        return service.order_list(actor, args.request_no)
     if command == "deltas":
         return service.deltas(actor, args.after, args.ceiling, args.limit)
     if command == "audit":
@@ -55,6 +59,8 @@ def command_handler(args, service, actor):
     body = input_file(args.input)
     if command == "search":
         return service.search(actor, body, args.observe)
+    if command == "requery":
+        return service.requery(actor, body, args.key)
     if command == "preview":
         return service.preview(actor, body)
     if command == "feedback":
